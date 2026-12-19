@@ -1,0 +1,19 @@
+{
+    "name": "himc29-status",
+    "version": "1.0.0",
+    "description": "Status page and uptime monitor for himc29.dev and its subdomains",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "wrangler dev",
+        "dev:cron": "wrangler dev --test-scheduled",
+        "deploy": "wrangler deploy",
+        "format": "prettier --write src public",
+        "db:migrate:local": "wrangler d1 migrations apply himc29-status-db --local",
+        "db:migrate:remote": "wrangler d1 migrations apply himc29-status-db --remote"
+    },
+    "devDependencies": {
+        "prettier": "^3.10.3",
+        "wrangler": "^4.176.0"
+    }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>himc29 status</title>
+        <meta
+            name="description"
+            content="Live status and uptime for himc29.dev and its subdomains."
+        />
+        <meta name="theme-color" content="#1c1917" />
+        <meta property="og:title" content="himc29 status" />
+        <meta
+            property="og:description"
+            content="Live status and uptime for himc29.dev and its subdomains."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://status.himc29.dev/" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/style.css" />
+    </head>
+    <body>
+        <div class="page">
+            <header class="site-header">
+                <a class="brand" href="https://himc29.dev">
+                    himc29<span class="brand-slash" aria-hidden="true">/</span
+                    ><span class="brand-page">status</span>
+                </a>
+                <a class="header-link" href="https://himc29.dev">himc29.dev</a>
+            </header>
+
+            <main>
+                <section
+                    class="overall"
+                    id="overall"
+                    data-state="loading"
+                    aria-live="polite"
+                >
+                    <h1 id="overall-title">Checking status…</h1>
+                    <p id="overall-subtitle">
+                        Loading the latest check results.
+                    </p>
+                </section>
+
+                <section
+                    class="history"
+                    id="history"
+                    tabindex="0"
+                    aria-label="Uptime over the last 60 days. Use the left and right arrow keys to inspect a day."
+                >
+                    <div class="section-head">
+                        <h2>Last 60 days</h2>
+                        <span class="section-meta" id="refresh-meta"
+                            >auto-refreshes every 30s</span
+                        >
+                    </div>
+                    <div class="axis">
+                        <span id="axis-start"></span>
+                        <span id="axis-mid"></span>
+                        <span id="axis-end" class="axis-end"></span>
+                    </div>
+                    <p
+                        class="day-detail"
+                        id="day-detail"
+                        data-active="false"
+                        aria-live="polite"
+                    >
+                        Hover or tap a day to see who was up.
+                    </p>
+                    <ul class="service-list" id="service-list">
+                        <li class="service-empty">Loading services…</li>
+                    </ul>
+                </section>
+            </main>
+
+            <footer class="site-footer">
+                <p>
+                    Checked every 2 minutes from Cloudflare's edge.
+                    <a href="/api/status">Status API</a>
+                </p>
+            </footer>
+        </div>
+
+        <noscript>
+            <p class="noscript">
+                This status page needs JavaScript to load the latest check
+                results.
+            </p>
+        </noscript>
+        <script type="module" src="/app.js"></script>
+    </body>
+</html>

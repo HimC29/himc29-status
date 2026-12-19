@@ -1,0 +1,21 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "himc29-status",
+    "main": "src/worker.js",
+    "compatibility_date": "2026-12-19",
+    "assets": {
+        "directory": "./public",
+    },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "himc29-status-db",
+            "database_id": "9a6f09cb-3824-41b6-b751-49a368cfedaf",
+            "migrations_dir": "migrations",
+        },
+    ],
+    "triggers": {
+        "crons": ["*/2 * * * *"],
+    },
+    "routes": [{ "pattern": "status.himc29.dev", "custom_domain": true }],
+}
