@@ -6,6 +6,14 @@ import {
 } from "./monitors.js";
 import { planAlert } from "./alerts.js";
 import { sendNtfy } from "./notify.js";
+import {
+    ADMIN_RESOLVED_LIMIT,
+    addIncidentUpdate,
+    createIncident,
+    deleteIncident,
+    listIncidents,
+    renameIncident,
+} from "./incidents.js";
 
 const DAY_MS = 86_400_000;
 const PRUNE_DAYS = WINDOW_DAYS + 2;
@@ -13,12 +21,24 @@ const PRUNE_DAYS = WINDOW_DAYS + 2;
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
+        const path = url.pathname;
 
-        if (url.pathname === "/api/status") {
+        if (path === "/api/status") {
             if (request.method !== "GET") {
                 return json({ error: "method_not_allowed" }, 405);
             }
             return handleStatus(env);
+        }
+
+        if (path === "/api/incidents") {
+            if (request.method !== "GET") {
+                return json({ error: "method_not_allowed" }, 405);
+            }
+            return json(await listIncidents(env));
+        }
+
+        if (path.startsWith("/api/admin/")) {
+            return handleAdmin(request, env, path);
         }
 
         return new Response("Not found", {
@@ -31,6 +51,95 @@ export default {
         await runChecks(env);
     },
 };
+
+// Admin API
+
+async function handleAdmin(request, env, path) {
+    if (!env.ADMIN_TOKEN) {
+        return json({ error: "admin_not_configured" }, 503);
+    }
+
+    const header = request.headers.get("authorization") ?? "";
+    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+    if (!token || !timingSafeEqual(token, env.ADMIN_TOKEN)) {
+        return json({ error: "unauthorized" }, 401);
+    }
+
+    if (path === "/api/admin/session") {
+        if (request.method !== "GET") {
+            return json({ error: "method_not_allowed" }, 405);
+        }
+        return json({ ok: true });
+    }
+
+    if (path === "/api/admin/incidents") {
+        if (request.method === "GET") {
+            return json(await listIncidents(env, ADMIN_RESOLVED_LIMIT));
+        }
+        if (request.method !== "POST") {
+            return json({ error: "method_not_allowed" }, 405);
+        }
+        const input = await readJson(request);
+        if (!input) return json({ error: "invalid_json" }, 400);
+        return respond(await createIncident(env, input), 201);
+    }
+
+    const match = path.match(
+        /^\/api\/admin\/incidents\/(\d+)(?:\/(updates))?$/,
+    );
+    if (!match) return json({ error: "not_found" }, 404);
+
+    const id = Number(match[1]);
+    const isUpdates = match[2] === "updates";
+
+    if (isUpdates) {
+        if (request.method !== "POST") {
+            return json({ error: "method_not_allowed" }, 405);
+        }
+        const input = await readJson(request);
+        if (!input) return json({ error: "invalid_json" }, 400);
+        return respond(await addIncidentUpdate(env, id, input));
+    }
+
+    if (request.method === "PATCH" || request.method === "PUT") {
+        const input = await readJson(request);
+        if (!input) return json({ error: "invalid_json" }, 400);
+        return respond(await renameIncident(env, id, input));
+    }
+
+    if (request.method === "DELETE") {
+        return respond(await deleteIncident(env, id));
+    }
+
+    return json({ error: "method_not_allowed" }, 405);
+}
+
+function respond(result, successStatus = 200) {
+    if (result.error === "not_found") {
+        return json({ error: "not_found" }, 404);
+    }
+    if (result.error) {
+        return json({ error: result.error }, 400);
+    }
+    return json(result, successStatus);
+}
+
+async function readJson(request) {
+    try {
+        return await request.json();
+    } catch {
+        return null;
+    }
+}
+
+function timingSafeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+        diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
+}
 
 // API
 

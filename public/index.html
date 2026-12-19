@@ -49,6 +49,13 @@
                 </section>
 
                 <section
+                    class="incident-thread"
+                    id="incident-thread"
+                    aria-live="polite"
+                    hidden
+                ></section>
+
+                <section
                     class="history"
                     id="history"
                     tabindex="0"
@@ -76,6 +83,13 @@
                     <ul class="service-list" id="service-list">
                         <li class="service-empty">Loading services…</li>
                     </ul>
+                </section>
+
+                <section class="past-incidents" id="past-incidents" hidden>
+                    <div class="section-head">
+                        <h2>Past incidents</h2>
+                    </div>
+                    <div id="incident-list"></div>
                 </section>
             </main>
 

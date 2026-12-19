@@ -1,7 +1,14 @@
 const REFRESH_MS = 30_000;
 const TICK_MS = 5_000;
 const API_URL = "/api/status";
+const INCIDENTS_URL = "/api/incidents";
 const DEFAULT_DETAIL = "Hover or tap a day to see who was up.";
+const INCIDENT_STATUS_LABELS = {
+    investigating: "Investigating",
+    identified: "Identified",
+    monitoring: "Monitoring",
+    resolved: "Resolved",
+};
 
 const overallEl = document.getElementById("overall");
 const overallTitleEl = document.getElementById("overall-title");
@@ -13,8 +20,12 @@ const axisMidEl = document.getElementById("axis-mid");
 const axisEndEl = document.getElementById("axis-end");
 const dayDetailEl = document.getElementById("day-detail");
 const historyEl = document.getElementById("history");
+const incidentThreadEl = document.getElementById("incident-thread");
+const pastIncidentsEl = document.getElementById("past-incidents");
+const incidentListEl = document.getElementById("incident-list");
 
 let payload = null;
+let incidents = { active: [], resolved: [] };
 let lastFetchFailed = false;
 let lastFetchAt = 0;
 let selectedIndex = null;
@@ -23,20 +34,35 @@ let pinnedIndex = null;
 // Data
 
 async function refresh() {
-    try {
-        const res = await fetch(API_URL, {
-            cache: "no-store",
-            headers: { accept: "application/json" },
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        payload = await res.json();
+    const [statusResult, incidentsResult] = await Promise.allSettled([
+        fetchJson(API_URL),
+        fetchJson(INCIDENTS_URL),
+    ]);
+
+    if (statusResult.status === "fulfilled") {
+        payload = statusResult.value;
         lastFetchFailed = false;
         lastFetchAt = Date.now();
         renderServices();
-    } catch {
+    } else {
         lastFetchFailed = true;
     }
+
+    if (incidentsResult.status === "fulfilled") {
+        incidents = incidentsResult.value;
+    }
+
     renderOverview();
+    renderIncidents();
+}
+
+async function fetchJson(url) {
+    const res = await fetch(url, {
+        cache: "no-store",
+        headers: { accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
 }
 
 // Headline
@@ -96,10 +122,28 @@ function renderOverview() {
             "Results will appear here after the next scheduled check runs.";
     }
 
+    if (!lastFetchFailed && state !== "stale" && incidents.active.length > 0) {
+        state = "incident";
+        title = incidents.active[0].title;
+        subtitle = incidentSubtitle(incidents.active);
+    }
+
     setOverall(state, title, subtitle);
     refreshMetaEl.textContent = lastFetchFailed
         ? "offline, retrying"
         : `checked ${checked}`;
+}
+
+function incidentSubtitle(active) {
+    const incident = active[0];
+    const latest = incident.updates?.[0];
+    const label = INCIDENT_STATUS_LABELS[incident.status] ?? "Update";
+    const more =
+        active.length > 1
+            ? ` ${active.length - 1} more active incident${active.length > 2 ? "s" : ""}.`
+            : "";
+    const body = latest?.body ? ` ${latest.body}` : "";
+    return `${label}, updated ${relTime(incident.updatedAt)}.${body}${more}`;
 }
 
 function setOverall(state, title, subtitle) {
@@ -229,6 +273,99 @@ function renderAxis() {
     axisMidEl.title = formatDay(mid);
     axisEndEl.textContent = "Today";
     axisEndEl.title = formatDay(end);
+}
+
+// Incidents
+
+function renderIncidents() {
+    const active = incidents.active ?? [];
+    const resolved = incidents.resolved ?? [];
+
+    if (active.length === 0) {
+        incidentThreadEl.hidden = true;
+        incidentThreadEl.replaceChildren();
+    } else {
+        incidentThreadEl.hidden = false;
+        incidentThreadEl.replaceChildren(
+            ...active.map((incident) =>
+                buildActiveIncident(incident, active.length > 1),
+            ),
+        );
+    }
+
+    pastIncidentsEl.hidden = resolved.length === 0;
+    incidentListEl.replaceChildren(...resolved.map(buildPastIncident));
+}
+
+function buildActiveIncident(incident, showTitle) {
+    const block = document.createElement("article");
+    block.className = "incident-block";
+
+    if (showTitle) {
+        const title = document.createElement("h3");
+        title.className = "incident-block-title";
+        title.textContent = incident.title;
+        block.append(title);
+    }
+
+    block.append(buildUpdateList(incident.updates));
+    return block;
+}
+
+function buildPastIncident(incident) {
+    const details = document.createElement("details");
+    details.className = "incident-entry";
+
+    const summary = document.createElement("summary");
+
+    const title = document.createElement("span");
+    title.className = "incident-title";
+    title.textContent = incident.title;
+
+    const meta = document.createElement("span");
+    meta.className = "incident-meta";
+    meta.textContent = incident.resolvedAt
+        ? `Resolved ${formatDate(incident.resolvedAt)}`
+        : "Resolved";
+
+    summary.append(title, meta);
+    details.append(summary, buildUpdateList(incident.updates));
+    return details;
+}
+
+function buildUpdateList(updates) {
+    const list = document.createElement("ol");
+    list.className = "update-list";
+
+    for (const update of updates) {
+        const item = document.createElement("li");
+        item.className = "update";
+
+        const head = document.createElement("div");
+        head.className = "update-head";
+
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.dataset.status = update.status;
+        chip.textContent = INCIDENT_STATUS_LABELS[update.status] ?? "Update";
+
+        const time = document.createElement("time");
+        time.className = "update-time";
+        time.dateTime = new Date(update.createdAt).toISOString();
+        time.textContent = formatWhen(update.createdAt);
+        time.title = new Date(update.createdAt).toLocaleString();
+
+        head.append(chip, time);
+
+        const body = document.createElement("p");
+        body.className = "update-body";
+        body.textContent = update.body;
+
+        item.append(head, body);
+        list.append(item);
+    }
+
+    return list;
 }
 
 // Day inspection
@@ -371,6 +508,26 @@ function formatDayShort(day) {
         month: "short",
         day: "numeric",
         timeZone: "UTC",
+    });
+}
+
+function formatDate(ts) {
+    return new Date(ts).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    });
+}
+
+function formatWhen(ts) {
+    const date = new Date(ts);
+    const sameYear = date.getFullYear() === new Date().getFullYear();
+    return date.toLocaleString("en-US", {
+        ...(sameYear ? {} : { year: "numeric" }),
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
     });
 }
 

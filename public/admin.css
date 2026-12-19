@@ -1,0 +1,232 @@
+.admin-intro {
+    max-width: 34rem;
+    padding-top: clamp(3rem, 7vw, 5rem);
+}
+
+.admin-intro h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.admin-lede {
+    margin: 0.6rem 0 1.6rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.admin-form label {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.admin-form label:first-child {
+    margin-top: 0;
+}
+
+input,
+textarea,
+select {
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: rgba(245, 242, 237, 0.04);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 0.6rem 0.7rem;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 4rem;
+    line-height: 1.5;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: rgba(201, 169, 106, 0.6);
+    box-shadow: 0 0 0 3px rgba(201, 169, 106, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--faint);
+}
+
+button {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--brass);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.link-button {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.link-button:hover {
+    filter: none;
+    color: var(--brass);
+}
+
+.link-button.danger:hover {
+    color: var(--down);
+}
+
+.form-note {
+    margin: 0.3rem 0 0;
+    color: var(--warn);
+    font-size: 0.8rem;
+}
+
+.admin-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2.75rem 0 1rem;
+}
+
+.admin-bar h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.admin-compose {
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-compose summary {
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    list-style: none;
+}
+
+.admin-compose summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-compose[open] summary {
+    margin-bottom: 1rem;
+}
+
+.admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.admin-incident {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+}
+
+.admin-incident[data-resolved="true"] {
+    opacity: 0.72;
+}
+
+.admin-incident-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.7rem;
+}
+
+.admin-incident-head h2 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.admin-incident-meta {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--faint);
+}
+
+.update-form {
+    margin-top: 1rem;
+}
+
+.update-form-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.update-form-row select {
+    flex: 0 0 auto;
+}
+
+.update-form-row textarea {
+    flex: 1 1 auto;
+}
+
+.admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.admin-actions button {
+    margin-top: 0;
+}
+
+.admin-empty {
+    color: var(--faint);
+    font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+    .update-form-row {
+        flex-direction: column;
+    }
+
+    .update-form-row select,
+    .update-form-row textarea {
+        width: 100%;
+    }
+}

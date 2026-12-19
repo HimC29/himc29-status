@@ -136,6 +136,10 @@ a {
     color: var(--down);
 }
 
+.overall[data-state="incident"] h1 {
+    color: var(--warn);
+}
+
 .overall[data-state="stale"] h1,
 .overall[data-state="error"] h1 {
     color: var(--warn);
@@ -321,6 +325,136 @@ a {
     border-top: 1px solid var(--line);
     color: var(--faint);
     font-size: 0.86rem;
+}
+
+/* Incidents */
+
+.incident-thread {
+    max-width: 46rem;
+    margin-top: -0.75rem;
+    padding-bottom: 2.5rem;
+}
+
+.incident-block + .incident-block {
+    margin-top: 1.75rem;
+}
+
+.incident-block-title {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.update-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.update {
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.update:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.update-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+}
+
+.chip {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.chip[data-status="investigating"] {
+    color: var(--down);
+}
+
+.chip[data-status="identified"],
+.chip[data-status="monitoring"] {
+    color: var(--warn);
+}
+
+.chip[data-status="resolved"] {
+    color: var(--ok);
+}
+
+.update-time {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--faint);
+}
+
+.update-body {
+    margin: 0.4rem 0 0;
+    max-width: 62ch;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.past-incidents {
+    margin-top: 2.75rem;
+}
+
+.incident-entry {
+    border-top: 1px solid var(--line);
+}
+
+.incident-entry:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.incident-entry summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+.incident-entry summary::-webkit-details-marker {
+    display: none;
+}
+
+.incident-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: color 0.15s ease;
+}
+
+.incident-entry summary:hover .incident-title {
+    color: var(--brass);
+}
+
+.incident-meta {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--faint);
+    white-space: nowrap;
+}
+
+.incident-entry .update-list {
+    padding-bottom: 0.9rem;
+}
+
+.incident-entry .update:first-child {
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
 }
 
 /* Footer */

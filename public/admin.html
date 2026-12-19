@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>himc29 status admin</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="theme-color" content="#1c1917" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/admin.css" />
+    </head>
+    <body>
+        <div class="page">
+            <header class="site-header">
+                <a class="brand" href="/">
+                    himc29<span class="brand-slash" aria-hidden="true">/</span
+                    ><span class="brand-page">status</span>
+                </a>
+                <a class="header-link" href="/">View status page</a>
+            </header>
+
+            <main>
+                <section class="admin-intro" id="login-view">
+                    <h1>Admin</h1>
+                    <p class="admin-lede">
+                        Sign in with the admin token to post incidents and
+                        updates.
+                    </p>
+                    <form class="admin-form" id="login-form">
+                        <label for="token">Admin token</label>
+                        <input
+                            id="token"
+                            name="token"
+                            type="password"
+                            autocomplete="current-password"
+                            spellcheck="false"
+                            required
+                        />
+                        <button type="submit">Sign in</button>
+                        <p class="form-note" id="login-note" hidden></p>
+                    </form>
+                </section>
+
+                <section id="admin-view" hidden>
+                    <div class="admin-bar">
+                        <h1>Incidents</h1>
+                        <button class="link-button" id="logout" type="button">
+                            Sign out
+                        </button>
+                    </div>
+
+                    <details class="admin-compose" open>
+                        <summary>New incident</summary>
+                        <form class="admin-form" id="create-form">
+                            <label for="create-title">Title</label>
+                            <input
+                                id="create-title"
+                                name="title"
+                                maxlength="160"
+                                placeholder="url.himc29.dev outage"
+                                required
+                            />
+
+                            <label for="create-status">Status</label>
+                            <select
+                                id="create-status"
+                                name="status"
+                                data-statuses
+                            ></select>
+
+                            <label for="create-body">First update</label>
+                            <textarea
+                                id="create-body"
+                                name="body"
+                                rows="3"
+                                maxlength="2000"
+                                placeholder="What happened, and what you know so far."
+                                required
+                            ></textarea>
+
+                            <button type="submit">Post incident</button>
+                            <p class="form-note" id="create-note" hidden></p>
+                        </form>
+                    </details>
+
+                    <div class="admin-list" id="admin-list"></div>
+                </section>
+
+                <noscript>
+                    <p class="noscript">The admin page needs JavaScript.</p>
+                </noscript>
+            </main>
+        </div>
+
+        <script type="module" src="/admin.js"></script>
+    </body>
+</html>
