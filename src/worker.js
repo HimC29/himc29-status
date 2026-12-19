@@ -4,6 +4,8 @@ import {
     WINDOW_DAYS,
     CHECK_TIMEOUT_MS,
 } from "./monitors.js";
+import { planAlert } from "./alerts.js";
+import { sendNtfy } from "./notify.js";
 
 const DAY_MS = 86_400_000;
 const PRUNE_DAYS = WINDOW_DAYS + 2;
@@ -117,9 +119,12 @@ async function handleStatus(env) {
 async function runChecks(env) {
     await Promise.all(
         MONITORS.map(async (monitor) => {
-            const result = await checkMonitor(monitor);
+            const [previous, result] = await Promise.all([
+                loadPrevious(env, monitor.id),
+                checkMonitor(monitor),
+            ]);
             const checkedAt = Date.now();
-            await recordResult(env, monitor.id, checkedAt, result);
+            await recordResult(env, monitor, checkedAt, result, previous);
         }),
     );
 
@@ -130,6 +135,14 @@ async function runChecks(env) {
             dayString(cutoff),
         ),
     ]);
+}
+
+async function loadPrevious(env, monitorId) {
+    return env.DB.prepare(
+        "SELECT consecutive_failures, down_since, alerted_down, last_alert_at FROM monitor_state WHERE monitor = ?",
+    )
+        .bind(monitorId)
+        .first();
 }
 
 async function checkMonitor(monitor) {
@@ -177,8 +190,10 @@ async function checkMonitor(monitor) {
     }
 }
 
-async function recordResult(env, monitorId, checkedAt, result) {
+async function recordResult(env, monitor, checkedAt, result, previous) {
+    const monitorId = monitor.id;
     const day = dayString(checkedAt);
+    const plan = planAlert({ monitor, result, previous, checkedAt });
 
     await env.DB.batch([
         env.DB.prepare(
@@ -231,8 +246,8 @@ async function recordResult(env, monitorId, checkedAt, result) {
     const uptimePct = totalAll > 0 ? round2((okAll / totalAll) * 100) : null;
 
     await env.DB.prepare(
-        `INSERT INTO monitor_state (monitor, checked_at, ok, status_code, latency_ms, error, uptime_pct, days_json)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO monitor_state (monitor, checked_at, ok, status_code, latency_ms, error, uptime_pct, days_json, consecutive_failures, down_since, alerted_down, last_alert_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(monitor) DO UPDATE SET
        checked_at = excluded.checked_at,
        ok = excluded.ok,
@@ -240,7 +255,11 @@ async function recordResult(env, monitorId, checkedAt, result) {
        latency_ms = excluded.latency_ms,
        error = excluded.error,
        uptime_pct = excluded.uptime_pct,
-       days_json = excluded.days_json`,
+       days_json = excluded.days_json,
+       consecutive_failures = excluded.consecutive_failures,
+       down_since = excluded.down_since,
+       alerted_down = excluded.alerted_down,
+       last_alert_at = excluded.last_alert_at`,
     )
         .bind(
             monitorId,
@@ -251,8 +270,16 @@ async function recordResult(env, monitorId, checkedAt, result) {
             result.error,
             uptimePct,
             JSON.stringify(days),
+            plan.failures,
+            plan.downSince,
+            plan.alertedDown,
+            plan.lastAlertAt,
         )
         .run();
+
+    if (plan.alert) {
+        await sendNtfy(env, plan.alert);
+    }
 }
 
 // Helpers
