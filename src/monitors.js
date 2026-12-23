@@ -14,14 +14,6 @@ export const MONITORS = [
         expectStatus: 200,
     },
     {
-        id: "shellrc",
-        name: "shellrc.himc29.dev",
-        description: "Shell RC web controller",
-        url: "https://shellrc.himc29.dev",
-        href: "https://shellrc.himc29.dev",
-        expectStatus: 200,
-    },
-    {
         id: "whosebio",
         name: "whosebio.himc29.dev",
         description: "Daily TikTok bio guessing game",
@@ -30,11 +22,27 @@ export const MONITORS = [
         expectStatus: 200,
     },
     {
-        id: "urlshort",
+        id: "url@himc29",
         name: "url.himc29.dev",
         description: "URL shortener",
         url: "https://url.himc29.dev/api/health",
         href: "https://url.himc29.dev",
+        expectStatus: 200,
+    },
+    {
+        id: "homelab-mon",
+        name: "homelabmon.himc29.dev",
+        description: "Home lab monitoring dashboard",
+        url: "https://homelabmon.himc29.dev/api/health",
+        href: "https://homelabmon.himc29.dev",
+        expectStatus: 200,
+    },
+    {
+        id: "shellrc",
+        name: "shellrc.himc29.dev",
+        description: "Shell RC web controller",
+        url: "https://shellrc.himc29.dev",
+        href: "https://shellrc.himc29.dev",
         expectStatus: 200,
     },
     {
